@@ -23,6 +23,30 @@
 - `--optimize 2` and `3` no longer replace an image with a larger one. One
   such image could also cost the savings on all the others. Thanks
   @b84330808.
+- When `--force-ocr` or another option replaces a page with an image, links
+  to a position on that page now still lead to the same spot, including links
+  from other pages. Thanks @jayjay9191.
+- Links to a named destination in another PDF are no longer disabled. Thanks
+  @Bembaby.
+- When a page is replaced by an image, two-color images that are not black and
+  white now keep their colors. Before, light colors could vanish, both from the
+  page and from the image sent to OCR. Thanks @fernandogzp.
+- `--optimize 2` and `3` no longer make the transparent parts of images with a
+  color key mask solid. Thanks @Bembaby.
+- `--subject ""` no longer removes the keywords in XMP metadata, and
+  `--keywords ""` now removes all of them. Thanks @PettingFishV.
+- Document information stored as UTF-16 is no longer damaged before it is
+  passed to Ghostscript, which could cause misleading warnings. Thanks
+  @codemaster844.
+- The output PDF's language is now set when OCR uses the `frk` (German
+  Fraktur) or `kmr` (Kurmanji) language packs. Thanks @farisbasha.
+- When the same `OcrOptions` is used for several files, `end` in `pages` now
+  means the last page of each file, not of the first one. Thanks @wycoding.
+- On Windows, sending the output to `nul` no longer fails with "The generated
+  PDF is INVALID". The documentation now explains how to get OCR text from
+  Python without producing a PDF. Thanks @kaoao1993.
+- The folder watcher no longer crashes at startup if `OCR_JSON_SETTINGS`
+  contains more than 255 bytes of JSON. {issue}`1838` Thanks @Anai-Guo.
 - The folder watcher now logs an error with the exit code when OCR fails,
   instead of "OCR is done". Thanks @Sharique-Hassan-Malik.
 - The folder watcher now also prefixes Windows reserved names that have more
@@ -32,6 +56,7 @@
 - The OCR accuracy estimate no longer treats Japanese words with the
   prolonged sound mark, such as データ, as a mix of scripts. Thanks
   @Egbertjing.
+- Fixed typos in the documentation. Thanks @Gargaloop.
 - Corrected the documented example of setting languages in the watcher's
   `OCR_JSON_SETTINGS`: use `languages`, with a list. Thanks @z4forzubair for
   the report.
