@@ -35,6 +35,10 @@
 - Corrected the documented example of setting languages in the watcher's
   `OCR_JSON_SETTINGS`: use `languages`, with a list. Thanks @z4forzubair for
   the report.
+- Removed the example scripts `batch.py` and `synology.py`. In their place,
+  the batch processing page lists what to consider when writing, or asking an
+  AI assistant to write, a script for your own needs. It also explains how to
+  process a backlog with the folder watcher.
 - Added OCRmyPDF-HeOCR, a plugin for Hebrew, to the list of plugins in the
   README, and removed the archived OCRmyPDF-EasyOCR. Thanks @shaypal5.
 
