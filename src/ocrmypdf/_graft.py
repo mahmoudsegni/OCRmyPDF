@@ -19,6 +19,7 @@ if TYPE_CHECKING:
     from ocrmypdf.hocrtransform import OcrElement
 
 from pikepdf import (
+    Array,
     ContentStreamInlineImage,
     ContentStreamInstruction,
     Dictionary,
@@ -34,7 +35,11 @@ from pikepdf import (
     unparse_content_stream,
 )
 
-from ocrmypdf._annots import link_annotations, transfer_link_annotations
+from ocrmypdf._annots import (
+    link_annotations,
+    link_destinations,
+    transfer_link_annotations,
+)
 from ocrmypdf._jobcontext import PdfContext
 from ocrmypdf._options import ProcessingMode
 from ocrmypdf._pipeline import VECTOR_PAGE_DPI
@@ -765,6 +770,7 @@ class OcrGrafter:
         self.pdfinfo = context.pdfinfo
         self.output_file = context.get_path('graft_layers.pdf')
 
+        self._link_targets: dict[tuple[int, int], list[Array]] | None = None
         self.emplacements = 1
         self.render_mode = RenderMode.UNDERNEATH
 
@@ -817,7 +823,11 @@ class OcrGrafter:
             log.debug("Emplacement update")
             base_page = self.pdf_base.pages[pageno]
             links = []
+            destinations = []
             if self.context.options.mode != ProcessingMode.force_ocr_no_links:
+                if self._link_targets is None:
+                    self._link_targets = link_destinations(self.pdf_base)
+                destinations = self._link_targets.get(base_page.obj.objgen, [])
                 links = link_annotations(base_page)
             old_mediabox = cast(
                 tuple[float, float, float, float],
@@ -833,12 +843,13 @@ class OcrGrafter:
                 )
                 del self.pdf_base.pages[-1]
             emplaced_page = True
-            if links:
+            if links or destinations:
                 # The image page shows the old page as displayed, then turned
                 # by the orientation correction.
                 transfer_link_annotations(
                     links,
                     self.pdf_base.pages[pageno],
+                    destinations=destinations,
                     old_mediabox=old_mediabox,
                     rotation=(content_rotation - autorotate_correction) % 360,
                 )
