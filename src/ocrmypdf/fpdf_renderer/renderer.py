@@ -491,8 +491,6 @@ class Fpdf2PdfRenderer:
                 / (ascent_norm + abs(descent_norm))
             )
 
-        slope_angle_deg = degrees(atan(slope)) if slope != 0.0 else 0.0
-
         # Calculate font size: height from baseline to top of line. A sloped
         # line's box is the hull of its slanted text, so its top is level with
         # the tops of the glyphs where the baseline is highest: the left end of
@@ -536,13 +534,13 @@ class Fpdf2PdfRenderer:
         # lines and printing their right halves first (#1812). The first
         # rule cannot be satisfied by a sloped text layer at all: a word
         # wider than ~30pt already drifts more than 0.5pt at one degree.
-        # Snap gentle slopes to horizontal, anchoring the invisible text
-        # layer at the line's midpoint: a few points of vertical error in
-        # a layer the user never sees, in exchange for text that extracts
-        # in reading order. Steeper slopes keep their rotation: their
-        # drift would exceed a line height, and a 0.5pt grouping rule
-        # means extractors treat them as graphics to preserve, not lines
-        # to keep together.
+        # pdf.js (Firefox) likewise breaks a sloped line wherever it drifts.
+        # Snap gentle slopes to horizontal, anchoring the text layer at the
+        # line's midpoint: selection highlights sit up to about 0.6 x the
+        # font size off the ink at the ends of the line, in exchange for text
+        # that extracts in reading order. Steeper slopes keep their rotation,
+        # because flattening them would put the ends of the line over its
+        # neighbours; poppler may still extract such lines out of order.
         if (
             abs(slope) < 0.03
             and font_size > 0.0
