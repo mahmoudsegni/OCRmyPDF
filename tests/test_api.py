@@ -13,6 +13,7 @@ from pathlib import Path
 
 import pytest
 from pdfminer.high_level import extract_text
+from pikepdf import Pdf
 
 import ocrmypdf
 import ocrmypdf._pipelines
@@ -537,6 +538,17 @@ def test_ocr_with_options_object(resources, outpdf):
     options = make_options(resources, outpdf)
     assert ocrmypdf.ocr(options, plugins=[NOOP_PLUGIN]) == ocrmypdf.ExitCode.ok
     assert outpdf.exists()
+
+
+def test_ocr_resolves_end_for_each_input(tmp_path, outpdf, outtxt):
+    job = make_options(tmp_path, outpdf, pages='end', sidecar=outtxt, ocr_engine='none')
+    with Pdf.new() as pdf:
+        for output in (outpdf, tmp_path / 'second.pdf'):
+            pdf.add_blank_page(page_size=(72, 72))
+            pdf.save(job.input_file)
+            job.output_file = output
+            ocrmypdf.ocr(job)
+    assert outtxt.read_text() == '[OCR skipped on page(s) 1]\f'
 
 
 def test_ocr_with_options_inherits_plugins_from_options(resources, outpdf):
